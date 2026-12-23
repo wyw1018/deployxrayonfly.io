@@ -1,62 +1,57 @@
 #!/bin/sh
 
-# UUID="00277430-85b5-46e2-a6c9-4fe3da538187"
-# APP_NAME="lyz7805-v2ray"
-REGION="hkg"
+# Configuration
+# Set APP_NAME and UUID before running this script.
+REGION="sin"
 
+# Check required variables
+: "${APP_NAME:?Please set APP_NAME first}"
+: "${UUID:?Please set UUID first}"
+
+# Install flyctl if necessary
 if ! command -v flyctl >/dev/null 2>&1; then
-    printf '\e[33mCould not resolve command - flyctl. So, install flyctl first.\n\e[0m'
+    printf '\033[33mInstalling flyctl...\n\033[0m'
+
     curl -L https://fly.io/install.sh | FLYCTL_INSTALL=/usr/local sh
-fi
 
-if [ -z "${APP_NAME}" ]; then
-    printf '\e[31mPlease set APP_NAME first.\n\e[0m' && exit 1
-fi
+    export PATH="/usr/local/bin:$PATH"
 
-flyctl info --app "${APP_NAME}" >/tmp/${APP_NAME} 2>&1;
-if [ "$(cat /tmp/${APP_NAME} | grep -o "Could not resolve")" = "Could not resolve" ]; then
-    printf '\e[33mCould not resolve app. Next, create the App.\n\e[0m'
-    flyctl apps create "${APP_NAME}" >/dev/null 2>&1;
-
-    flyctl info --app "${APP_NAME}" >/tmp/${APP_NAME} 2>&1;
-    if [ "$(cat /tmp/${APP_NAME} | grep -o "Could not resolve")" != "Could not resolve" ]; then
-        printf '\e[32mCreate app success.\n\e[0m'
-    else
-        printf '\e[31mCreate app failed.\n\e[0m' && exit 1
+    if ! command -v flyctl >/dev/null 2>&1; then
+        echo "Error: flyctl installation failed."
+        exit 1
     fi
-else
-    printf '\e[33mThe app has been created.\n\e[0m'
 fi
 
-printf '\e[33mNext, create app config file - fly.toml.\n\e[0m'
-cat <<EOF >./fly.toml
+# Check or create Fly App
+if flyctl info --app "$APP_NAME" >/dev/null 2>&1; then
+    printf '\033[33mThe app has already been created.\n\033[0m'
+else
+    printf '\033[33mCreating Fly App...\n\033[0m'
+
+    if ! flyctl apps create "$APP_NAME"; then
+        echo "Error: Failed to create app."
+        exit 1
+    fi
+fi
+
+# Create fly.toml
+printf '\033[33mCreating fly.toml...\n\033[0m'
+
+cat <<EOF > ./fly.toml
 app = "$APP_NAME"
+primary_region = "$REGION"
 
 kill_signal = "SIGINT"
 kill_timeout = 5
-processes = []
-
-[env]
-
-[experimental]
-  allowed_public_ports = []
-  auto_rollback = true
 
 [[services]]
-  http_checks = []
   internal_port = 443
-  # processes = ["app"]
   protocol = "tcp"
-  script_checks = []
 
   [services.concurrency]
     hard_limit = 50
     soft_limit = 35
     type = "connections"
-
-  [[services.ports]]
-    handlers = ["http"]
-    port = 80
 
   [[services.ports]]
     handlers = ["tls", "http"]
@@ -68,11 +63,36 @@ processes = []
     restart_limit = 0
     timeout = "2s"
 EOF
-printf '\e[32mCreate app config file success.\n\e[0m'
-printf '\e[33mNext, set app secrets and regions.\n\e[0m'
 
-flyctl secrets set UUID="${UUID}"
-flyctl regions set ${REGION}
-printf '\e[32mApp secrets and regions set success. Next, deploy the app.\n\e[0m'
-flyctl deploy --detach
-# flyctl status --app ${APP_NAME}
+printf '\033[32mCreated fly.toml successfully.\n\033[0m'
+
+# Set UUID secret
+printf '\033[33mSetting app secrets...\n\033[0m'
+
+if ! flyctl secrets set "UUID=$UUID" --app "$APP_NAME"; then
+    echo "Error: Failed to set UUID secret."
+    exit 1
+fi
+
+# Set region
+printf '\033[33mSetting app region...\n\033[0m'
+
+if ! flyctl regions set "$REGION" --app "$APP_NAME"; then
+    echo "Error: Failed to set app region."
+    exit 1
+fi
+
+printf '\033[32mApp secrets and region configured.\n\033[0m'
+
+# Deploy
+printf '\033[33mDeploying app...\n\033[0m'
+
+if ! flyctl deploy --app "$APP_NAME"; then
+    echo "Error: Deployment failed."
+    exit 1
+fi
+
+printf '\033[32mDeployment completed.\n\033[0m'
+
+# Display status
+flyctl status --app "$APP_NAME"
