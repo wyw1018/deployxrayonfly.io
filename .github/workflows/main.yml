@@ -1,26 +1,29 @@
-name: Fly Deploy
+name: Check Fly Authentication
 
 on:
-  push:
-    branches:
-      - main
-
-  schedule:
-    - cron: '0 4 1 * *'
-
   workflow_dispatch:
 
 jobs:
-  deploy:
-    name: Deploy Xray
+  check:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
       - name: Setup flyctl
         uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Check Fly authentication
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          APP_NAME: ${{ secrets.APP_NAME }}
+        run: |
+          echo "Checking Fly authentication..."
+          flyctl auth whoami
+
+          echo "Checking app access..."
+          flyctl apps list
+
+          echo "Checking target app..."
+          flyctl status --app "$APP_NAME"
 
       - name: Deploy Xray
         run: flyctl deploy --remote-only --app "${APP_NAME}"
