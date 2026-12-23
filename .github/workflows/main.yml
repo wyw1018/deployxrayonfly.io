@@ -1,4 +1,4 @@
-name: Deploy Xray to Fly.io
+name: Fly Deploy
 
 on:
   push:
@@ -10,11 +10,6 @@ on:
 
   workflow_dispatch:
 
-env:
-  FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-  APP_NAME: ${{ secrets.APP_NAME }}
-  UUID: ${{ secrets.UUID }}
-
 jobs:
   deploy:
     name: Deploy Xray
@@ -24,5 +19,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
       - name: Deploy Xray
-        run: sh ./deploy.sh
+        run: flyctl deploy --remote-only --app "${APP_NAME}"
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          APP_NAME: ${{ secrets.APP_NAME }}
