@@ -75,8 +75,6 @@ printf '\033[32mCreated fly.toml successfully.\n\033[0m'
 # Set UUID secret
 
 # Set region
-echo "Setting primary region..."
-flyctl scale count 1 --region sin --app "${APP_NAME}"
 
 # Deploy
 printf '\033[33mDeploying app...\n\033[0m'
