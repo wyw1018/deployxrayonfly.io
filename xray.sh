@@ -23,29 +23,35 @@ DGST_FILE="Xray-linux-${ARCH}.zip.dgst"
 echo "Downloading binary file: ${XRAY_FILE}"
 echo "Downloading binary file: ${DGST_FILE}"
 
-wget -O ${DOWNLOAD_PATH}/xray.zip https://github.com/XTLS/Xray-core/releases/download/${TAG}/${XRAY_FILE} >/dev/null 2>&1
-wget -O ${DOWNLOAD_PATH}/xray.zip.dgst https://github.com/XTLS/Xray-core/releases/download/${TAG}/${DGST_FILE} >/dev/null 2>&1
-
-if [ $? -ne 0 ]; then
-    echo "Error: Failed to download binary file: ${XRAY_FILE} ${DGST_FILE}" && exit 1
+if ! wget -O "${DOWNLOAD_PATH}/xray.zip" \
+    "https://github.com/XTLS/Xray-core/releases/download/${TAG}/${XRAY_FILE}"; then
+    echo "Error: Failed to download ${XRAY_FILE}"
+    exit 1
 fi
 
-echo "Download binary file: ${XRAY_FILE} ${DGST_FILE} completed"
+if ! wget -O "${DOWNLOAD_PATH}/xray.zip.dgst" \
+    "https://github.com/XTLS/Xray-core/releases/download/${TAG}/${DGST_FILE}"; then
+    echo "Error: Failed to download ${DGST_FILE}"
+    exit 1
+fi
+
+echo "Both files downloaded successfully."
 
 # Check SHA512
+LOCAL=$(sha512sum "${DOWNLOAD_PATH}/xray.zip" | awk '{print $1}')
 
-LOCAL=$(sha512sum Xray-linux-64.zip | awk '{print $1}')
-
-STR=$(grep 'SHA512' Xray-linux-64.zip.dgst | awk '{print $NF}')
+STR=$(grep -i 'SHA512' "${DOWNLOAD_PATH}/xray.zip.dgst" | awk '{print $NF}' | tr -d '\r')
 
 echo "Local SHA512: $LOCAL"
 echo "Official SHA512: $STR"
 
 if [ -n "$STR" ] && [ "$LOCAL" = "$STR" ]; then
     echo "SHA512 verification passed."
-    rm -f Xray-linux-64.zip.dgst
+    rm -f "${DOWNLOAD_PATH}/xray.zip.dgst"
 else
     echo "Error: SHA512 verification failed."
+    echo "Checksum file contents:"
+    cat "${DOWNLOAD_PATH}/xray.zip.dgst"
     exit 1
 fi
 
