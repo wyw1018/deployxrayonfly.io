@@ -33,13 +33,20 @@ fi
 echo "Download binary file: ${XRAY_FILE} ${DGST_FILE} completed"
 
 # Check SHA512
-LOCAL=$(openssl dgst -sha512 xray.zip | sed 's/([^)]*)//g')
-STR=$(grep 'SHA512' xray.zip.dgst | head -n1)
 
-if [ "${LOCAL}" = "${STR}" ]; then
-    echo "Check passed" && rm -fv xray.zip.dgst
+LOCAL=$(sha512sum Xray-linux-64.zip | awk '{print $1}')
+
+STR=$(grep 'SHA512' Xray-linux-64.zip.dgst | awk '{print $NF}')
+
+echo "Local SHA512: $LOCAL"
+echo "Official SHA512: $STR"
+
+if [ -n "$STR" ] && [ "$LOCAL" = "$STR" ]; then
+    echo "SHA512 verification passed."
+    rm -f Xray-linux-64.zip.dgst
 else
-    echo "Check has not passed" && exit 1
+    echo "Error: SHA512 verification failed."
+    exit 1
 fi
 
 # Prepare
