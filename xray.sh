@@ -76,7 +76,7 @@ cat <<EOF >/etc/xray/config.json
     "inbounds": [
         {
             "listen": "0.0.0.0",
-            "port": 443,
+            "port": 8080,
             "protocol": "vless",
             "settings": {
                 "clients": [
