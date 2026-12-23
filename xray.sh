@@ -40,7 +40,7 @@ echo "Both files downloaded successfully."
 # Check SHA512
 LOCAL=$(sha512sum "${DOWNLOAD_PATH}/xray.zip" | awk '{print $1}')
 
-STR=$(grep -i 'SHA512' "${DOWNLOAD_PATH}/xray.zip.dgst" | awk '{print $NF}' | tr -d '\r')
+STR=$(grep 'SHA2-512=' "${DOWNLOAD_PATH}/xray.zip.dgst" | cut -d'=' -f2 | tr -d '[:space:]')
 
 echo "Local SHA512: $LOCAL"
 echo "Official SHA512: $STR"
