@@ -1,11 +1,12 @@
 FROM alpine:latest
 
 WORKDIR /root
-COPY v2ray.sh /root/v2ray.sh
+
+COPY xray.sh /root/xray.sh
 
 RUN set -ex \
-    && apk add --no-cache tzdata openssl ca-certificates \
-    && mkdir -p /etc/v2ray /usr/local/share/v2ray /var/log/v2ray \
-    && chmod +x /root/v2ray.sh
+    && apk add --no-cache tzdata openssl ca-certificates wget unzip \
+    && mkdir -p /etc/xray /usr/local/share/xray /var/log/xray \
+    && chmod +x /root/xray.sh
 
-CMD [ "/root/v2ray.sh" ]
+CMD ["/root/xray.sh"]
