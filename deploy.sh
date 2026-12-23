@@ -3,6 +3,7 @@
 # Configuration
 # Set APP_NAME and UUID before running this script.
 REGION="sin"
+APP_NAME="flyxray"
 
 # Check required variables
 : "${APP_NAME:?Please set APP_NAME first}"
@@ -72,12 +73,6 @@ EOF
 printf '\033[32mCreated fly.toml successfully.\n\033[0m'
 
 # Set UUID secret
-printf '\033[33mSetting app secrets...\n\033[0m'
-
-if ! flyctl secrets set "UUID=$UUID" --app "$APP_NAME"; then
-    echo "Error: Failed to set UUID secret."
-    exit 1
-fi
 
 # Set region
 printf '\033[33mSetting app region...\n\033[0m'
