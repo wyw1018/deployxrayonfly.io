@@ -1,9 +1,9 @@
 #!/bin/sh
 
 # Configuration
-# Set APP_NAME and UUID before running this script.
-primary_region="sin"
-APP_NAME="flyxray"
+# Set APP_NAME and region before running this script.
+primary_region = "sin"
+app = "${APP_NAME}"
 
 # Check required variables
 : "${APP_NAME:?Please set APP_NAME first}"
