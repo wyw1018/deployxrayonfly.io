@@ -10,18 +10,23 @@ REGION="sin"
 
 # Install flyctl if necessary
 if ! command -v flyctl >/dev/null 2>&1; then
-    printf '\033[33mInstalling flyctl...\n\033[0m'
+    echo "Installing flyctl..."
 
-    curl -L https://fly.io/install.sh | FLYCTL_INSTALL=/usr/local sh
+    export FLYCTL_INSTALL="$HOME/.fly"
 
-    export PATH="/usr/local/bin:$PATH"
+    mkdir -p "$FLYCTL_INSTALL"
+
+    curl -L https://fly.io/install.sh | sh
+
+    export PATH="$FLYCTL_INSTALL/bin:$PATH"
 
     if ! command -v flyctl >/dev/null 2>&1; then
         echo "Error: flyctl installation failed."
         exit 1
     fi
-fi
 
+    echo "flyctl installed successfully."
+fi
 # Check or create Fly App
 if flyctl info --app "$APP_NAME" >/dev/null 2>&1; then
     printf '\033[33mThe app has already been created.\n\033[0m'
