@@ -2,7 +2,7 @@
 
 # Configuration
 # Set APP_NAME and UUID before running this script.
-REGION="sin"
+primary_region="sin"
 APP_NAME="flyxray"
 
 # Check required variables
@@ -75,14 +75,8 @@ printf '\033[32mCreated fly.toml successfully.\n\033[0m'
 # Set UUID secret
 
 # Set region
-printf '\033[33mSetting app region...\n\033[0m'
-
-if ! flyctl regions set "$REGION" --app "$APP_NAME"; then
-    echo "Error: Failed to set app region."
-    exit 1
-fi
-
-printf '\033[32mApp secrets and region configured.\n\033[0m'
+echo "Setting primary region..."
+flyctl scale count 1 --region sin --app "${APP_NAME}"
 
 # Deploy
 printf '\033[33mDeploying app...\n\033[0m'
