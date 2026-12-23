@@ -7,7 +7,6 @@ APP_NAME="flyxray"
 
 # Check required variables
 : "${APP_NAME:?Please set APP_NAME first}"
-: "${UUID:?Please set UUID first}"
 
 # Install flyctl if necessary
 if ! command -v flyctl >/dev/null 2>&1; then
