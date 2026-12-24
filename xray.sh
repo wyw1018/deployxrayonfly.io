@@ -98,9 +98,30 @@ cat <<EOF >/etc/xray/config.json
     "outbounds": [
         {
             "protocol": "freedom"
+        },
+        {
+            "tag": "warp-out",
+            "protocol": "socks",
+            "settings": {
+              "servers": [
+                 {
+                    "address": "127.0.0.1",
+                    "port": 40000
+                 }
+               ]
+            }
         }
-    ]
-}
+    ],
+    "routing": {
+      "domainStrategy": "IPIfNonMatch",
+      "type": "field",
+      "rules": [
+        {
+         "domain": ["geosite:anthropic", "geosite:openai", "geosite:google-gemini", "geosite:category-ai-!cn"],
+         "outboundTag": "warp-out"
+         }
+       ]
+     }
 EOF
 
 # Clean
@@ -114,6 +135,31 @@ echo "Fly App Name: ${FLY_APP_NAME}"
 echo "Fly App Region: ${FLY_REGION}"
 echo "Xray UUID: ${UUID}"
 echo "--------------------------------"
+
+# Start WARP daemon
+warp-svc >/var/log/warp-svc.log 2>&1 &
+
+sleep 5
+
+# Register WARP (first startup only)
+warp-cli --accept-tos registration new
+
+# Configure local proxy mode
+warp-cli --accept-tos mode proxy
+
+# Set local proxy port
+warp-cli --accept-tos set-proxy-port 40000
+
+# Connect
+warp-cli --accept-tos connect
+
+sleep 5
+
+# Verify WARP
+warp-cli status
+
+# Verify local listener
+ss -lntp | grep 40000
 
 # Run Xray
 /usr/bin/xray run -c /etc/xray/config.json
