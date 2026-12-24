@@ -121,7 +121,8 @@ cat <<EOF >/etc/xray/config.json
          "outboundTag": "warp-out"
          }
        ]
-     }
+    }
+}
 EOF
 
 # Clean
