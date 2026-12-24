@@ -103,12 +103,8 @@ cat <<EOF >/etc/xray/config.json
             "tag": "warp-out",
             "protocol": "socks",
             "settings": {
-              "servers": [
-                 {
-                    "address": "127.0.0.1",
-                    "port": 40000
-                 }
-               ]
+                "address": "127.0.0.1",
+                "port": 40000
             }
         }
     ],
