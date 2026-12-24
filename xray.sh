@@ -149,7 +149,7 @@ warp-cli --accept-tos registration new
 warp-cli --accept-tos mode proxy
 
 # Set local proxy port
-warp-cli --accept-tos set-proxy-port 40000
+#warp-cli --accept-tos set-proxy-port 40000
 
 # Connect
 warp-cli --accept-tos connect
