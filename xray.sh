@@ -100,13 +100,23 @@ cat <<EOF >/etc/xray/config.json
             "protocol": "freedom"
         },
         {
-            "tag": "warp-out",
-            "protocol": "socks",
-            "settings": {
-                "address": "127.0.0.1",
-                "port": 40000
-            }
-        }
+         "tag": "wireguard",
+         "protocol": "wireguard",
+         "settings": {
+           "secretKey": "oP1xWgYMAFsanma5nzlCdtDVKI03xc2dC/3u6RjBU0I=",
+           "address": ["2a11:6c7:f09:536::2/64"],
+           "peers": [
+             {
+               "endpoint": "148.59.165.6:21346",
+               "publicKey": "+9LiU+fejT+KzvuOzYlY848Y9iwXuKxcU65PPHwaCnM=",
+               "allowedIPs": ["0.0.0.0/0", "::/0"]
+             }
+           ],
+           "noKernelTun": false,
+           "mtu": 1420,
+           "reserved": [0, 0, 0]
+         }
+       }
     ],
     "routing": {
       "domainStrategy": "IPIfNonMatch",
@@ -134,29 +144,29 @@ echo "Xray UUID: ${UUID}"
 echo "--------------------------------"
 
 # Start WARP daemon
-warp-svc >/var/log/warp-svc.log 2>&1 &
+#warp-svc >/var/log/warp-svc.log 2>&1 &
 
-sleep 5
+#sleep 5
 
 # Register WARP (first startup only)
-warp-cli --accept-tos registration new
+#warp-cli --accept-tos registration new
 
 # Configure local proxy mode
-warp-cli --accept-tos mode proxy
+#warp-cli --accept-tos mode proxy
 
 # Set local proxy port
-#warp-cli --accept-tos set-proxy-port 40000
+#warp-cli --accept-tos proxy port 40000
 
 # Connect
-warp-cli --accept-tos connect
+#warp-cli --accept-tos connect
 
-sleep 5
+#sleep 5
 
 # Verify WARP
-warp-cli status
+#warp-cli --accept-tos status
 
 # Verify local listener
-ss -lntp | grep 40000
+#ss -lntp | grep 40000
 
 # Run Xray
 /usr/bin/xray run -c /etc/xray/config.json
