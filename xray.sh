@@ -124,7 +124,7 @@ cat <<EOF >/etc/xray/config.json
       "rules": [
         {
          "domain": ["geosite:anthropic", "geosite:openai", "geosite:google-gemini", "geosite:category-ai-!cn"],
-         "outboundTag": "warp-out"
+         "outboundTag": "wireguard"
          }
        ]
     }
