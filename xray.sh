@@ -1,6 +1,5 @@
 #!/bin/sh
 
-
 # Set ARG
 ARCH="64"
 DOWNLOAD_PATH="/tmp/xray"
