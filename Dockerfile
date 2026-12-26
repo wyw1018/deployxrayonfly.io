@@ -9,7 +9,7 @@ WORKDIR /root
     #apt-get update && \
     #apt-get install -y --no-install-recommends \
 RUN set -ex \
-    && apk add --no-cache tzdata openssl ca-certificates \
+    && apk add --no-cache tzdata openssl ca-certificates && \
         #bash \
         #ca-certificates \
         #curl \
