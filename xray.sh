@@ -116,15 +116,56 @@ cat <<EOF >/etc/xray/config.json
            "mtu": 1420,
            "reserved": [0, 0, 0]
          }
-       }
+       },
+       {
+        "tag": "warp-masque",
+        "protocol": "masque",
+        "settings": {
+          "address": "162.159.198.2",
+          "port": 443
+         },
+         "streamSettings": {
+           "method": "masque",
+           "masqueSettings": {
+             "warp": {
+               "privateKey": "MHcCAQEEIOefTDN0zSjSl59YjQv1TbURKTJZ1vyhG2R117nCPW+MoAoGCCqGSM49AwEHoUQDQgAEPylpyo7CNb+cZy2OtoxCg/FBhw4BJhJ1THkM6CefQDt1MWG9vK2thGWYxP3FeHErcZTJN2VuTKCcDNvFsm8NzA==",
+               "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEIaU7MToJm9NKp8YfGxR6r+/h4mcG7SxI8tsW8OR1A5tv/zCzVbCRRh2t87/kxnP6lAy0lkr7qYwu+ox+k3dr6w==",
+               "address": [
+                 "172.16.0.2/32",
+                 "2606:4700:110:8bf0:2931:477f:811:f7e8/128"
+               ]
+             }
+          },
+          "security": "tls",
+          "tlsSettings": {
+            "serverName": "speed.cloudflare.com",
+            "alpn": [
+              "h2"
+            ]
+          }
+        }
+      }
     ],
     "routing": {
-      "domainStrategy": "IPIfNonMatch",
+      "domainStrategy": "AsIs",
       "type": "field",
       "rules": [
         {
          "domain": ["geosite:anthropic", "geosite:openai", "geosite:google-gemini", "geosite:category-ai-!cn"],
          "outboundTag": "wireguard"
+         },
+        {
+         "domain": [
+            "geosite:netflix",
+            "geosite:disney+",
+            "geosite:prime vedio",
+            "geosite:hulu",
+            "geosite:apple tv+",
+            "geosite:paramount+",
+            "geosite:Peacock",
+            "geosite:max"
+         ],
+         "outboundTag": "warp-masque"
          }
        ]
     }
