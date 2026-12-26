@@ -153,19 +153,6 @@ cat <<EOF >/etc/xray/config.json
         {
          "domain": ["geosite:anthropic", "geosite:openai", "geosite:google-gemini", "geosite:category-ai-!cn"],
          "outboundTag": "wireguard"
-         },
-        {
-         "domain": [
-            "geosite:netflix",
-            "geosite:disney+",
-            "geosite:prime vedio",
-            "geosite:hulu",
-            "geosite:apple tv+",
-            "geosite:paramount+",
-            "geosite:Peacock",
-            "geosite:max"
-         ],
-         "outboundTag": "warp-masque"
          }
        ]
     }
