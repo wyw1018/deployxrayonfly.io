@@ -32,7 +32,7 @@ RUN set -ex \
     mkdir -p \
         /etc/xray \
         /usr/local/share/xray \
-        /var/log/xray && \
+        /var/log/xray
         #/var/lib/cloudflare-warp && \
     #apt-get clean && \
     #rm -rf /var/lib/apt/lists/*
