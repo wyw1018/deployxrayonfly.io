@@ -103,7 +103,7 @@ cat <<EOF >/etc/xray/config.json
          "tag": "wireguard",
          "protocol": "wireguard",
          "settings": {
-           "secretKey": "oP1xWgYMAFsanma5nzlCdtDVKI03xc2dC/3u6RjBU0I=",
+           "secretKey": "$secretKey",
            "address": ["2a11:6c7:f09:536::2/64"],
            "peers": [
              {
